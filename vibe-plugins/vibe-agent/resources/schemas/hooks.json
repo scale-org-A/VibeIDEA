@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Хуки проекта VibeIDEA (.vibe/hooks.json)",
+  "type": "object",
+  "required": [
+    "hooks"
+  ],
+  "properties": {
+    "hooks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "event",
+          "command"
+        ],
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "preToolUse",
+              "postToolUse",
+              "turnEnd",
+              "pipelineStepEnd"
+            ]
+          },
+          "command": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Только для preToolUse/postToolUse: у turnEnd и pipelineStepEnd поле игнорируется."
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "onFailure": {
+            "type": "string",
+            "enum": [
+              "allow",
+              "block"
+            ],
+            "description": "Что делать при поломке самого хука: allow (по умолчанию) — не блокировать вызов, block — остановить его."
+          }
+        }
+      }
+    }
+  }
+}

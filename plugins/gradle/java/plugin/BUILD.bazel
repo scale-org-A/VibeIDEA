@@ -1,0 +1,64 @@
+load("@community//platform/build-scripts/bazel-rules:dev_dist_plugin.bzl", "dev_dist_plugin")
+load("@rules_jvm//:jvm.bzl", "jvm_library")
+
+### auto-generated section `build intellij.gradle.java.plugin` start
+jvm_library(
+    name = "plugin",
+    srcs = glob(
+        [],
+        allow_empty = True,
+    ),
+    module_name = "intellij.gradle.java.plugin",
+    resource_strip_prefix = "resources",
+    resources = glob(
+        ["resources/**/*"],
+    ),
+    visibility = ["//visibility:public"],
+)
+
+jvm_library(
+    name = "plugin_test_lib",
+    testonly = True,
+    srcs = glob(
+        [],
+        allow_empty = True,
+    ),
+    module_name = "intellij.gradle.java.plugin",
+    visibility = ["//visibility:public"],
+    runtime_deps = [":plugin"],
+)
+### auto-generated section `build intellij.gradle.java.plugin` end
+
+### auto-generated section `iml intellij.gradle.java.plugin` start
+exports_files(
+    [
+        "intellij.gradle.java.plugin.iml",
+        "resources/META-INF/plugin.xml",
+        "dev-dist.yaml",
+    ],
+    visibility = ["//visibility:public"],
+)
+### auto-generated section `iml intellij.gradle.java.plugin` end
+
+### auto-generated section `dev intellij.gradle.java.plugin` start
+dev_dist_plugin(
+    content_modules = ["//plugins/gradle/jps-plugin:jps"],
+    descriptor_module = ":plugin",
+    libraries = ["@lib//:gradle-jps-ant"],
+    prepacked_content_modules = [
+        "//plugins/gradle-maven:gradle-java-maven_content_module_jar",
+        "//plugins/gradle/gradle-dependency-updater:dependencyUpdater_content_module_jar",
+        "//plugins/gradle/intellij.gradle.analysis:analysis_content_module_jar",
+        "//plugins/gradle/java/coverage:coverage_content_module_jar",
+        "//plugins/gradle/java/groovy/ml:ml_content_module_jar",
+        "//plugins/gradle/java/groovy/toml:toml_content_module_jar",
+        "//plugins/gradle/java/groovy:groovy_content_module_jar",
+        "//plugins/gradle/java/performance:performance_content_module_jar",
+        "//plugins/gradle/java/properties:properties_content_module_jar",
+        "//plugins/gradle/java/toml:toml_content_module_jar",
+    ],
+    prepacked_jars = {
+        "//plugins/gradle/java:java_content_module_jar": "intellij.gradle.java.jar",
+    },
+)
+### auto-generated section `dev intellij.gradle.java.plugin` end

@@ -1,0 +1,36 @@
+<idea-plugin>
+  <id>com.vibe.db</id>
+  <name>Vibe Database</name>
+  <vendor>VibeBrains</vendor>
+  <description><![CDATA[
+    Databases next to the code: connections described in .vibe/dataSources.json, an object tree,
+    a SQL console and a result table. Passwords never live in the file — they go to the system
+    keychain.
+  ]]></description>
+  <depends>com.intellij.modules.platform</depends>
+  <!-- Каталог строк общий для всех наших плагинов (решение владельца 2026-08-30). -->
+  <depends>com.vibe.agent</depends>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <!-- Подсветка SQL в консоли базы. Регистрируем только фабрику подсветки: разбора в PSI у нас
+         нет и не нужно — грамматику SQL пришлось бы поддерживать на пяти диалектах ради того, что
+         уже делают SqlStatements и SqlCompletion. -->
+    <lang.syntaxHighlighterFactory language="VibeSql" implementationClass="com.vibe.db.SqlSyntaxHighlighterFactory"/>
+
+    <!-- Слева и видима с самого начала (решение владельца 08.09.2026): панель отвечает за
+         навигацию по базе, а результат живёт вкладкой в центре. -->
+    <toolWindow id="VibeDb" anchor="left" icon="/icons/vibeDb.svg"
+                factoryClass="com.vibe.db.ui.VibeDbToolWindowFactory"/>
+    <fileEditorProvider implementation="com.vibe.db.ui.DbConsoleEditorProvider"/>
+    <applicationConfigurable parentId="com.vibe.settings" displayName="Базы данных" id="com.vibe.db.settings"
+                             instance="com.vibe.db.ui.VibeDbConfigurable"/>
+    <notificationGroup id="Vibe Database" displayType="BALLOON"/>
+  </extensions>
+
+  <actions>
+    <action id="Vibe.Db.RunSql" class="com.vibe.db.ui.VibeDbRunSqlAction" icon="AllIcons.Actions.Execute">
+      <add-to-group group-id="EditorPopupMenu" anchor="first"/>
+      <keyboard-shortcut keymap="$default" first-keystroke="control alt ENTER"/>
+    </action>
+  </actions>
+</idea-plugin>

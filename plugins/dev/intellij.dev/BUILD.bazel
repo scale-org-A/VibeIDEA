@@ -1,0 +1,58 @@
+load("@community//platform/build-scripts/bazel-rules:dev_dist_plugin.bzl", "dev_dist_plugin")
+load("@rules_jvm//:jvm.bzl", "jvm_library")
+
+### auto-generated section `build intellij.dev` start
+jvm_library(
+    name = "dev",
+    srcs = glob(
+        [],
+        allow_empty = True,
+    ),
+    module_name = "intellij.dev",
+    resource_strip_prefix = "resources",
+    resources = glob(
+        ["resources/**/*"],
+    ),
+    visibility = ["//visibility:public"],
+)
+
+jvm_library(
+    name = "dev_test_lib",
+    testonly = True,
+    srcs = glob(
+        [],
+        allow_empty = True,
+    ),
+    module_name = "intellij.dev",
+    visibility = ["//visibility:public"],
+    runtime_deps = [":dev"],
+)
+### auto-generated section `build intellij.dev` end
+
+### auto-generated section `iml intellij.dev` start
+exports_files(
+    [
+        "intellij.dev.iml",
+        "resources/META-INF/plugin.xml",
+    ],
+    visibility = ["//visibility:public"],
+)
+### auto-generated section `iml intellij.dev` end
+
+### auto-generated section `dev intellij.dev` start
+dev_dist_plugin(
+    content_modules = [
+        "//plugins/dev/intellij.dev.codeInsight:codeInsight",
+        "//plugins/dev/intellij.dev.psiViewer:psiViewer",
+        "//plugins/dev/intellij.java.dev:java-dev",
+        "//plugins/dev/intellij.kotlin.dev:kotlin-dev",
+    ],
+    descriptor_module = ":dev",
+    prepacked_content_modules = [
+        "//platform/platform-impl/ui-inspector:ide-ui-inspector_content_module_jar",
+        "//platform/statistics/devkit:devkit_content_module_jar",
+        "//plugins/dev/intellij.dev.leakDetection:leakDetection_content_module_jar",
+        "//plugins/dev/intellij.groovy.dev:groovy-dev_content_module_jar",
+    ],
+)
+### auto-generated section `dev intellij.dev` end

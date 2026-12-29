@@ -1,0 +1,282 @@
+{
+  "name": "Vibe Honey",
+  "dark": true,
+  "author": "VibeBrains",
+  "parentTheme": "ExperimentalDark",
+  "editorScheme": "/vibeHoneyScheme.xml",
+  "colors": {
+    "Accent": "#d8ad5a",
+    "AccentDim": "#826226",
+    "Warm": "#bf6754",
+    "Cool": "#c882a5",
+    "DeepBg": "#191512",
+    "PanelBg": "#231c16",
+    "SelBg": "#3e3224",
+    "Text": "#eadfce",
+    "Error": "#e24b55",
+    "Border": "#3d342a",
+    "Hover": "#382d1e",
+    "Ok": "#96c56d",
+    "Warn": "#79b0b9",
+    "ButtonBg": "#504027",
+    "TextDim": "#a67d30",
+    "UserMsgBg": "#d8ad5a26",
+    "UserMsgBorder": "#d8ad5a8c",
+    "QueueBorder": "#495e5f",
+    "AssistantRule": "#eadfce40",
+    "UserMsgLabel": "#b49150",
+    "ScrollThumb": "#8c7b6833"
+  },
+  "ui": {
+    "*": {
+      "focusColor": "Accent",
+      "underlineColor": "Accent",
+      "inactiveUnderlineColor": "AccentDim",
+      "selectionBackground": "SelBg",
+      "background": "PanelBg",
+      "foreground": "Text",
+      "infoForeground": "TextDim",
+      "selectionForeground": "Text",
+      "selectionInactiveBackground": "Hover",
+      "borderColor": "Border",
+      "separatorColor": "Border",
+      "disabledForeground": "TextDim"
+    },
+    "Tree": {
+      "background": "DeepBg"
+    },
+    "List": {
+      "background": "DeepBg"
+    },
+    "Table": {
+      "background": "DeepBg"
+    },
+    "Popup": {
+      "background": "PanelBg",
+      "borderColor": "Border"
+    },
+    "MainToolbar": {
+      "background": "PanelBg"
+    },
+    "StatusBar": {
+      "Widget": {
+        "hoverBackground": "Hover"
+      },
+      "background": "PanelBg"
+    },
+    "ToolWindow": {
+      "Button": {
+        "selectedBackground": "ButtonBg"
+      },
+      "background": "PanelBg",
+      "Header": {
+        "background": "PanelBg",
+        "inactiveBackground": "PanelBg"
+      }
+    },
+    "EditorTabs": {
+      "underlineHeight": 3,
+      "underlineArc": 3,
+      "background": "PanelBg",
+      "underlinedTabBackground": "Hover"
+    },
+    "ScrollBar": {
+      "track": "PanelBg",
+      "Mac": {
+        "Transparent": {
+          "hoverThumbColor": "ScrollThumb"
+        }
+      },
+      "Transparent": {
+        "thumbColor": "ScrollThumb",
+        "hoverThumbColor": "ScrollThumb"
+      }
+    },
+    "CompletionPopup": {
+      "background": "PanelBg"
+    },
+    "NewClass": {
+      "Panel": {
+        "background": "PanelBg"
+      }
+    },
+    "Component": {
+      "focusedBorderColor": "Accent",
+      "arc": 8
+    },
+    "Button": {
+      "default": {
+        "startBackground": "ButtonBg",
+        "endBackground": "ButtonBg",
+        "startBorderColor": "Accent",
+        "endBorderColor": "Accent",
+        "foreground": "Text"
+      }
+    },
+    "Link": {
+      "activeForeground": "Accent",
+      "hoverForeground": "Accent",
+      "pressedForeground": "Warm",
+      "visitedForeground": "Cool"
+    },
+    "ProgressBar": {
+      "progressColor": "Accent",
+      "indeterminateStartColor": "Accent",
+      "indeterminateEndColor": "Warm"
+    },
+    "SearchMatch": {
+      "startBackground": "#59472a",
+      "endBackground": "#59472a"
+    },
+    "TabbedPane": {
+      "focusColor": "Accent",
+      "hoverColor": "Hover"
+    },
+    "Counter": {
+      "background": "Warm"
+    },
+    "Vibe": {
+      "Feed": {
+        "endButtonBackground": "PanelBg",
+        "endButtonHoverBackground": "SelBg",
+        "endButtonBorder": "Border"
+      },
+      "Commands": {
+        "red": "Error",
+        "green": "Ok",
+        "yellow": "#e3c877",
+        "blue": "#7ea6cf",
+        "magenta": "Warm",
+        "cyan": "#7dbdb0",
+        "orange": "Accent",
+        "purple": "Cool"
+      },
+      "Review": {
+        "added": "#2e3321",
+        "changed": "#392f1e",
+        "removed": "#3b1e1d",
+        "current": "#564629",
+        "accept": "Ok",
+        "reject": "Error"
+      },
+      "Chat": {
+        "background": "DeepBg",
+        "userMessageBackground": "UserMsgBg",
+        "userMessageBorder": "UserMsgBorder",
+        "userMessageLabel": "UserMsgLabel",
+        "assistantRule": "AssistantRule",
+        "toolCardBackground": "PanelBg",
+        "metaForeground": "TextDim",
+        "terminalBackground": "#120f0d",
+        "terminalForeground": "Text",
+        "terminalBorder": "Border",
+        "terminalOk": "Ok",
+        "terminalError": "Error"
+      },
+      "Journal": {
+        "warning": "Warn",
+        "warningForeground": "DeepBg",
+        "badgeBackground": "Accent",
+        "badgeForeground": "DeepBg",
+        "unreadStripe": "Accent",
+        "chipBackground": "SelBg",
+        "chipForeground": "Text"
+      },
+      "Composer": {
+        "background": "PanelBg",
+        "border": "Border",
+        "focusBorder": "AccentDim",
+        "separator": "Border",
+        "chipBackground": "SelBg",
+        "chipForeground": "Text",
+        "pillForeground": "Text",
+        "pillHoverBackground": "Hover",
+        "accent": "Accent",
+        "accentHover": "#e1c183",
+        "accentForeground": "DeepBg",
+        "accentDisabled": "#4a433a",
+        "pillBorder": "Border",
+        "pillBorderHover": "Accent",
+        "queueBackground": "#38413e",
+        "queueBorder": "QueueBorder",
+        "queueForeground": "Text",
+        "usageForeground": "TextDim",
+        "usageWarnForeground": "Warn",
+        "contextRingTrack": "Border",
+        "contextRingFill": "Accent",
+        "contextRingWarn": "Warn"
+      },
+      "Docs": {
+        "nodeBorder": "Border",
+        "problemForeground": "Error",
+        "category1": "#c882a5",
+        "category2": "#ccae66",
+        "category3": "Ok",
+        "category4": "#D6AE58",
+        "category5": "#3FB6C4",
+        "category6": "#D673A8",
+        "orphanNode": "#D6AE58",
+        "brokenNode": "Error",
+        "hoverRing": "Accent",
+        "hintForeground": "#8A90A6",
+        "edge": "AccentDim",
+        "nodeForeground": "Text"
+      },
+      "Mention": {
+        "headerForeground": "Text",
+        "hintForeground": "TextDim"
+      },
+      "Tabs": {
+        "activeForeground": "Text",
+        "inactiveForeground": "TextDim",
+        "activeBackground": "Hover",
+        "hoverBackground": "#20242E",
+        "underline": "Accent"
+      },
+      "History": {
+        "rowHoverBackground": "Hover",
+        "activeStripe": "Warm",
+        "badgeBackground": "SelBg",
+        "quoteForeground": "TextDim",
+        "groupForeground": "TextDim",
+        "revealBackground": "SelBg"
+      },
+      "Http": {
+        "success": "Ok",
+        "redirect": "Warn",
+        "error": "Error"
+      },
+      "Db": {
+        "error": "Error",
+        "editedCell": "#4A4327"
+      },
+      "Design": {
+        "floor": "Error"
+      },
+      "Runs": {
+        "attention": "Error"
+      },
+      "Settings": {
+        "cardBackground": "DeepBg",
+        "cardBorder": "Border",
+        "waitingBorder": "Border"
+      },
+      "Status": {
+        "ready": "Ok",
+        "thinking": "Accent",
+        "tool": "Cool",
+        "waiting": "Warn",
+        "error": "Error"
+      }
+    },
+    "RecentProject.Color1.MainToolbarGradientStart": "#533329",
+    "RecentProject.Color2.MainToolbarGradientStart": "#533729",
+    "RecentProject.Color3.MainToolbarGradientStart": "#533C29",
+    "RecentProject.Color4.MainToolbarGradientStart": "#534029",
+    "RecentProject.Color5.MainToolbarGradientStart": "#534429",
+    "RecentProject.Color6.MainToolbarGradientStart": "#534929",
+    "RecentProject.Color7.MainToolbarGradientStart": "#534D29",
+    "RecentProject.Color8.MainToolbarGradientStart": "#535229",
+    "RecentProject.Color9.MainToolbarGradientStart": "#4F5329"
+  }
+}

@@ -1,0 +1,129 @@
+load("@community//build:tests-options.bzl", "jps_test")
+load("@rules_java//java:defs.bzl", "java_binary")
+load("@rules_jvm//:jvm.bzl", "jvm_library")
+
+jvm_library(
+    name = "vibe-agent",
+    srcs = glob(
+        [
+            "src/**/*.kt",
+            "src/**/*.java",
+        ],
+        allow_empty = True,
+    ),
+    module_name = "intellij.vibe.agent",
+    resource_strip_prefix = "resources",
+    resources = glob(
+        ["resources/**/*"],
+        # vibeDefaults is a git submodule (VibeBrains); its gitlink file is not a resource.
+        exclude = ["resources/vibeDefaults/.git"],
+    ),
+    visibility = ["//visibility:public"],
+    deps = [
+        # do not sort,
+        "@lib//:kotlin-stdlib",
+        "@lib//:kotlinx-serialization-json",
+        "@lib//:kotlinx-serialization-core",
+        "//platform/core-api:core",
+        "//platform/core-impl",
+        "//platform/projectModel-api:projectModel",
+        "//platform/projectModel-impl",
+        "//platform/util",
+        "//platform/extensions",
+        "//platform/platform-api:ide",
+        "//platform/ide-core",
+        "//platform/util:util-ui",
+        "//platform/platform-util-io:ide-util-io",
+        "//platform/analysis-api:analysis",
+        "//platform/core-ui",
+        "//platform/ui.jcef",
+        "//libraries/jcef",
+        "//libraries/zxing-core",
+        "//platform/credential-store",
+        "//platform/platform-impl/codeinsight-inline:ide-codeinsight-inline",
+        "//libraries/kotlinx/coroutines/core",
+        "//platform/editor-ui-api:editor-ui",
+        "//platform/indexing-api:indexing",
+        "//uast/uast-common:uast",
+        "//java/java-psi-api:psi",
+        "//platform/diff-api:diff",
+        # Conflicts of the shared .vibe set resolve in the platform multiple-file merge dialog.
+        "//platform/vcs-api:vcs",
+        "//platform/vcs-impl",
+        # Task combo default: TaskSettings of the tasks plugin (optional dependency).
+        "//plugins/tasks/tasks-api:tasks",
+        # In-editor review of the agent's edits: the platform line comparison (ByLineRt) without an application behind it.
+        "//platform/util/diff",
+        "//platform/lang-impl",
+        # Project commands run in the Run tool window: RunContentExecutor and the process handlers.
+        "//platform/execution",
+        "//platform/execution-impl",
+        "//platform/lang-api:lang",
+        "//platform/platform-impl:ide-impl",
+        # About dialog: the git revision of the build lives in product-info custom properties.
+        "//platform/buildData:buildData",
+        "//platform/util/text-matching",
+        "//json/backend",
+        # Terminal sign-in of an agent runs in a tab of the Terminal tool window (optional plugin dependency).
+        "//plugins/terminal",
+        # Local speech recognition (sherpa-onnx, Apache-2.0): the Java half; the native half ships per platform in native/
+        "//vibe-plugins/vibe-agent/lib:vibe-agent-sherpa-onnx-jvm",
+    ],
+)
+
+jvm_library(
+    name = "vibe-agent_test_lib",
+    testonly = True,
+    srcs = glob(
+        ["testSrc/**/*.kt"],
+        allow_empty = True,
+    ),
+    visibility = ["//visibility:public"],
+    associates = [":vibe-agent"],
+    deps = [
+        # do not sort,
+        "@lib//:kotlin-stdlib",
+        "@lib//:kotlinx-serialization-json",
+        "@lib//:kotlinx-serialization-core",
+        "@lib//:kotlin-test",
+        "@lib//:kotlin-test-junit5",
+        # Чтобы тест мог МЕРЯТЬ настоящие компоненты страницы настроек, а не их описание.
+        "//platform/platform-api:ide",
+        # The journal service is a PersistentStateComponent, and the journal panel names Configurable: a test sees both types.
+        "//platform/core-api:core",
+        "//platform/projectModel-api:projectModel",
+        "//platform/ide-core",
+        "//platform/util",
+        # The XML of the workspace file the journal state goes through
+        "//platform/util/jdom",
+        "//platform/util:util-ui",
+        "//platform/core-ui",
+        "//libraries/zxing-core",
+        "//libraries/junit5",
+        "//libraries/junit5:junit5_test_lib",
+    ],
+    runtime_deps = [
+        # do not sort,
+        ":vibe-agent",
+    ],
+)
+
+jps_test(
+    name = "vibe-agent_test",
+    runtime_deps = [":vibe-agent_test_lib"],
+)
+
+# The text-slop detector for the repository's gates (release notes, docs ratchet): the same code the IDE runs.
+java_binary(
+    name = "textSlopCli",
+    main_class = "com.vibe.agent.slop.TextSlopCli",
+    runtime_deps = [":vibe-agent"],
+)
+
+exports_files(
+    [
+        "intellij.vibe.agent.iml",
+        "resources/META-INF/plugin.xml",
+    ],
+    visibility = ["//visibility:public"],
+)

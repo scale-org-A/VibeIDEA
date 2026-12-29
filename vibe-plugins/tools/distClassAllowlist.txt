@@ -1,0 +1,55 @@
+# Классы чужих плагинов, на которые наш код ссылается законно.
+#
+# Каждая строка — имя класса или семейство с `*` на конце, и КАЖДАЯ обязана нести причину:
+# почему этот класс окажется виден загрузчику нашего плагина в собранной IDE. Без причины строка
+# здесь — это будущий NoClassDefFoundError с отключённой сигнализацией.
+#
+# Разбор дефекта, ради которого заведён гейт: knowledge/build/platformClassesInDist.md
+
+# JCEF: плагин «Web Browser (JCEF)» стоит родителем загрузчика наших плагинов в этой сборке —
+# видно в списке parents у PluginClassLoader в idea.log. Панель «Дизайн» на нём и работает.
+com.intellij.ui.jcef.*
+org.cef.*
+
+# Схемы .vibe/*.json: объявленная необязательная зависимость
+# <depends optional="true" config-file="vibe-json-schemas.xml">com.intellij.modules.json</depends>.
+# Классы читаются только из конфигурации, которую платформа грузит при наличии плагина JSON.
+com.jetbrains.jsonSchema.*
+
+# LSP4IJ: объявленная необязательная зависимость vibe-lsp
+# <depends optional="true" config-file="vibe-lsp4ij-integration.xml">com.redhat.devtools.lsp4ij</depends>.
+com.redhat.devtools.lsp4ij.*
+
+# TextMate: объявленная необязательная зависимость vibe-lsp
+# <depends optional="true" config-file="vibe-textmate-bundles.xml">org.jetbrains.plugins.textmate</depends>.
+#
+# Случай не такой, как у LSP4IJ, и потому проверен ЗАПУСКОМ, а не рассуждением: интерфейс лежит не
+# в главном jar чужого плагина, а в его content-модуле (lib/modules/intellij.textmate.jar). Прогон
+# собранного образа 0.6.12 (18.09.2026): «Starting textmate bundle initialization with 64 bundles»,
+# затем в логе 69 строк «Bundle from …», пять из них — `plugins/vibe-lsp/textmate/{vue,svelte,astro,
+# sass,stylus}`. То есть класс виден, точка расширения срабатывает, бандлы регистрируются.
+# Сторож на будущее: проверка бандлов в checkVibeDist.sh и та же команда с
+# `idea.log.debug.categories=#org.jetbrains.plugins.textmate`.
+org.jetbrains.plugins.textmate.api.*
+
+# Terminal: объявленная необязательная зависимость vibe-agent
+# <depends optional="true" config-file="vibe-terminal.xml">org.jetbrains.plugins.terminal</depends>
+# (дескриптор есть и в собранном vibe-agent.jar; класс лежит в plugins/terminal/lib/terminal.jar).
+# Вход агента через терминал: класс называет только AgentTerminalLogin$TerminalTab, а вход в него закрыт
+# проверкой isAvailable() (плагин включён) и runCatching; без терминала вход возвращает false,
+# и лента показывает команду для копирования (AgentPanel.terminalSignIn).
+org.jetbrains.plugins.terminal.TerminalToolWindowManager
+
+# VCS: объявленная необязательная зависимость vibe-agent
+# <depends optional="true" config-file="vibe-vcs.xml">intellij.vcs.plugin</depends>
+# (класс лежит в plugins/platform-vcs-plugin/lib/modules/intellij.platform.vcs.impl.jar).
+# Диалог слияния сидов: класс называет только SeedMergeProvider.show, а действие «Смержить» в уведомлении
+# добавляется лишь когда плагин включён (SeedConflictNotifier.mergeDialogAvailable) и обёрнуто в защиту от LinkageError;
+# без плагина остаются «Сравнить», «Обновить» и «Оставить своё».
+com.intellij.openapi.vcs.merge.MultipleFileMergeDialog
+# Плагин задач (`com.intellij.tasks`) — необязательная зависимость vibe-agent (`vibe-tasks.xml`): `TaskComboStartup`
+# объявлен только в этом конфиге и грузится лишь при включённом плагине задач; без него виджет задач просто не включается.
+com.intellij.tasks.config.TaskSettings
+# TextMate — необязательная зависимость vibe-lsp (`vibe-textmate-bundles.xml`): `FreeMarkerFileType` объявлен только там
+# и грузится лишь при включённом TextMate; без него .ftl остаётся простым текстом, как до этой возможности.
+org.jetbrains.plugins.textmate.TextMateBackedFileType

@@ -1,0 +1,12 @@
+<!--suppress PluginXmlPluginLogo -->
+<idea-plugin implementation-detail="true">
+  <id>intellij.libraries.misc.plugin</id>
+  <name>Library Modules: Misc</name>
+  <description>Provides miscellaneous library content modules for IntelliJ-based IDEs.</description>
+  <vendor>JetBrains</vendor>
+
+  <!-- kept temporary for compatibility with 2026.2, delete for 2026.3 -->
+  <!--suppress PluginXmlValidity -->
+  <content namespace="jetbrains">
+  </content>
+</idea-plugin>

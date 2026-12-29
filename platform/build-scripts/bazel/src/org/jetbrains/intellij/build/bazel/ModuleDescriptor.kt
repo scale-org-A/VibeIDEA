@@ -1,0 +1,95 @@
+// Copyright 2000-2024 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license.
+package org.jetbrains.intellij.build.bazel
+
+import org.jetbrains.jps.model.module.JpsModule
+import java.nio.file.Path
+import kotlin.io.path.exists
+import kotlin.io.path.isRegularFile
+
+internal data class ModuleDescriptor(
+  @JvmField val imlFile: Path,
+  @JvmField val module: JpsModule,
+  @JvmField val contentRoots: List<Path>,
+  @JvmField val sources: List<SourceDirDescriptor>,
+  @JvmField val resources: List<ResourceDescriptor>,
+  @JvmField val testSources: List<SourceDirDescriptor>,
+  @JvmField val testResources: List<ResourceDescriptor>,
+  @JvmField val isCommunity: Boolean,
+  @JvmField val bazelBuildFileDir: Path,
+  @JvmField val relativePathFromProjectRoot: Path,
+  @JvmField val targetName: String,
+) {
+  init {
+    require(bazelBuildFileDir.isAbsolute) {
+      "bazelBuildFileDir must be absolute: $bazelBuildFileDir"
+    }
+
+    require(!relativePathFromProjectRoot.isAbsolute) {
+      "relativePathFromProjectRoot must be relative: $relativePathFromProjectRoot"
+    }
+
+    require(bazelBuildFileDir.endsWith(relativePathFromProjectRoot) || relativePathFromProjectRoot.toString().isEmpty()) {
+      "bazelBuildFileDir must end with relativePathFromProjectRoot: bazelBuildFileDir=$bazelBuildFileDir, relativePathFromProjectRoot=$relativePathFromProjectRoot"
+    }
+
+    require(imlFile.isAbsolute) {
+      "imlFile must be an absolute path: $imlFile"
+    }
+
+    require(imlFile.exists()) {
+      "imlFile must be exist: $imlFile"
+    }
+
+    require(imlFile.isRegularFile()) {
+      "imlFile must be a regular file: $imlFile"
+    }
+  }
+
+  val targetAsLabel = BazelLabel(targetName, this)
+
+  /**
+   * The `module-content.yaml` recipe beside this module's first content root - which is where the content-report
+   * writer puts it (`contentChecker.kt` resolves `module.contentRootsList.urls.first()`), and not always the directory
+   * holding the `.iml`. Existence and parse are cached separately because they answer different questions:
+   * `ModuleList.contentModuleNames` needs only existence, while a recipe that exists but holds several entries still
+   * parses to a `null` [contentModuleRecipe].
+   */
+  val contentModuleRecipeFile: Path? by lazy(LazyThreadSafetyMode.NONE) {
+    contentRoots.firstOrNull()?.resolve(CONTENT_MODULE_RECIPE_FILE_NAME)?.takeIf { it.isRegularFile() }
+  }
+
+  /**
+   * [contentModuleRecipeFile], parsed at most once per module. Cached here because the plugin-content pass asks per
+   * (plugin, member) relation, so an uncached read would re-parse the same file once per plugin shipping the module.
+   */
+  val contentModuleRecipe: RecipeEntry? by lazy(LazyThreadSafetyMode.NONE) { parseContentModuleRecipe(contentModuleRecipeFile) }
+
+  /**
+   * The dev-distribution residue of the plugin whose main module this is, if it has one; beside the first content root,
+   * the same rule [contentModuleRecipeFile] follows.
+   *
+   * Existence only, deliberately. `_find_dev_dist_residue_rel_path` in `@community//build:jps_model.bzl` probes for
+   * exactly this file, so that the hermetic `bazel-targets.json` run is handed the same residues the full-checkout run
+   * reads. That side cannot parse YAML and does not have to: both sides agree only on *which file is a plugin's
+   * residue*, which [JpsModuleToBazelTargetsOnly] asserts, and the one converter decides the rest.
+   */
+  val devDistResidueFile: Path? by lazy(LazyThreadSafetyMode.NONE) {
+    contentRoots.firstOrNull()?.resolve(DEV_DIST_RESIDUE_FILE_NAME)?.takeIf { it.isRegularFile() }
+  }
+
+  /** [devDistResidueFile], parsed at most once per module. */
+  val devDistResidue: DevDistResidueFile? by lazy(LazyThreadSafetyMode.NONE) { parseDevDistResidue(devDistResidueFile) }
+}
+
+internal data class ResourceDescriptor(
+  @JvmField val baseDirectory: String,
+  @JvmField val files: List<String>,
+  @JvmField val relativeOutputPath: String,
+  @JvmField val root: Path,
+  @JvmField val excludes: List<String>,
+)
+
+internal data class SourceDirDescriptor(
+  @JvmField val glob: List<String>,
+  @JvmField val excludes: List<String>,
+)

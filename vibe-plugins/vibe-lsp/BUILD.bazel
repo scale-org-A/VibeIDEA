@@ -1,0 +1,119 @@
+load("@community//build:tests-options.bzl", "jps_test")
+load("@rules_jvm//:jvm.bzl", "jvm_library")
+
+jvm_library(
+    name = "vibe-lsp",
+    srcs = glob(
+        [
+            "src/**/*.kt",
+            "src/**/*.java",
+        ],
+        allow_empty = True,
+    ),
+    module_name = "intellij.vibe.lsp",
+    resource_strip_prefix = "resources",
+    resources = glob(
+        ["resources/**/*"],
+    ),
+    visibility = ["//visibility:public"],
+    deps = [
+        # do not sort,
+        "@lib//:kotlin-stdlib",
+        "//platform/core-api:core",
+        "//platform/core-impl",
+        "//platform/projectModel-api:projectModel",
+        "//platform/util",
+        "//platform/extensions",
+        "//platform/platform-api:ide",
+        "//platform/ide-core",
+        "//platform/editor-ui-api:editor-ui",
+        "//platform/core-ui",
+        "//platform/util:util-ui",
+        "//platform/analysis-api:analysis",
+        # Отладчики: конфигурации запуска и XDebugger — точка расширения DAP у LSP4IJ говорит на них.
+        "//platform/execution",
+        # Смена ветки: BranchChangeListener живёт в vcs-api.
+        "//platform/vcs-api:vcs",
+        "//platform/execution-impl",
+        "//platform/xdebugger-api:debugger",
+        "//vibe-plugins/vibe-agent",
+        "@lib//vibe/lsp4ij:vibe-lsp4ij",
+        "//libraries/gson",
+        "//libraries/lsp4j",
+        # Definition answers come as lsp4j's Either of locations and links, which lives in the JSON-RPC jar.
+        "//libraries/lsp4j/jsonrpc",
+        # Индекс объявлений Ext JS и обработчик перехода.
+        "//platform/indexing-api:indexing",
+        # Подпись символа под курсором: UsageView*Location, по которым платформа спрашивает описание.
+        "//platform/usageView",
+        "//platform/lang-api:lang",
+        # The Ctrl+hover hint: DocumentationTarget and the psiTargetProvider extension point live in lang-impl.
+        "//platform/lang-impl",
+        # Точка расширения подсветки: свои TextMate-грамматики для языков, которых в платформе нет.
+        "//plugins/textmate",
+    ],
+)
+
+jvm_library(
+    name = "vibe-lsp_test_lib",
+    testonly = True,
+    srcs = glob(
+        ["testSrc/**/*.kt"],
+        allow_empty = True,
+    ),
+    visibility = ["//visibility:public"],
+    associates = [":vibe-lsp"],
+    deps = [
+        # do not sort,
+        "@lib//:kotlin-stdlib",
+        "@lib//:kotlin-test",
+        "@lib//:kotlin-test-junit5",
+        "//libraries/junit5",
+        "//libraries/junit5:junit5_test_lib",
+        # The factories implement an LSP4IJ interface, so the test engine cannot even scan the
+        # module without LSP4IJ and the lsp4j it is built on.
+        "@lib//vibe/lsp4ij:vibe-lsp4ij",
+        "//libraries/lsp4j",
+        # Настройки для workspace/configuration собираются в JsonObject — тест читает их же.
+        "//libraries/gson",
+        # Переход по Ext JS проверяется на живой платформе: индекс и обработчик без неё не работают.
+        "//platform/testFramework",
+        "//libraries/junit4",
+        "//platform/indexing-api:indexing",
+        "//platform/lang-api:lang",
+        "//platform/core-api:core",
+        "//platform/core-impl",
+        # LSP4IJ's settings class is a PersistentStateComponent, which the compiler must see to instantiate it.
+        "//platform/projectModel-api:projectModel",
+        "//platform/editor-ui-api:editor-ui",
+        "//platform/analysis-api:analysis",
+        # Провайдер бандлов реализует интерфейс TextMate — без него тест не соберётся.
+        # Он же отдаёт ядро (токенайзер) и joni: грамматику FreeMarker тест прогоняет настоящим лексером.
+        "//plugins/textmate",
+        "//libraries/caffeine",
+        "//platform/util",
+        # The id of the Node interpreter page, which the agent module opens, is held against this module's plugin.xml.
+        "//vibe-plugins/vibe-agent",
+    ],
+    runtime_deps = [
+        # do not sort,
+        ":vibe-lsp",
+        # LSP4IJ поднимается в тестовом окружении вместе с нами и на старте лезет в lsp4j:
+        # без банки в classpath теста он валит любой тест, открывающий редактор.
+        "@lib//:libraries-eclipse-lsp4j-eclipse-lsp4j",
+        "@lib//:libraries-eclipse-lsp4j-jsonrpc-eclipse-lsp4j-jsonrpc",
+    ],
+)
+
+jps_test(
+    name = "vibe-lsp_test",
+    runtime_deps = [":vibe-lsp_test_lib"],
+)
+
+exports_files(
+    [
+        "intellij.vibe.lsp.iml",
+        "resources/META-INF/plugin.xml",
+    ],
+    visibility = ["//visibility:public"],
+)
